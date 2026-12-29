@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>영상 올리기</title>
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#121716" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f3f5f4;--card:#fff;--ink:#17201e;--sub:#5a6864;--line:#d9e0dd;--accent:#0b6155;--on:#fff;--soft:#e2efeb;--ok:#17713a;--okbg:#e0f2e5;--warn:#7a4a00;--warnbg:#fff0d2;--bad:#ac2a20;--badbg:#fde8e5}
+@media(prefers-color-scheme:dark){:root{--bg:#121716;--card:#1c2321;--ink:#e9efed;--sub:#9fada9;--line:#33403c;--accent:#6fd0be;--on:#06231e;--soft:#20372f;--ok:#7fdb9a;--okbg:#17351f;--warn:#f4c778;--warnbg:#382a10;--bad:#ff9c92;--badbg:#3f1c19}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Roboto,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px calc(120px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:12px}
+h1{font-size:22px;margin:0;line-height:1.3}h2{font-size:18px;margin:0 0 8px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:14px}
+button,.pick{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible,.pick:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],textarea,select{font:inherit;width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);margin:0;flex:none}
+a{color:var(--accent)}
+nav{display:flex;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav button{flex:1;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--sub)}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.note{border-radius:10px;padding:11px 13px;margin-bottom:12px;font-size:15px;background:var(--warnbg);color:var(--warn)}
+.note button{margin-top:8px;display:block}
+.pick{display:flex;align-items:center;justify-content:center;min-height:56px;position:relative;margin-bottom:14px}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.field{display:block;margin-bottom:10px}.field>span{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}
+.row{display:flex;align-items:center;gap:10px}.check{display:flex;align-items:center;gap:10px;min-height:44px}
+.item{display:grid;grid-template-columns:auto 88px minmax(0,1fr);gap:12px;align-items:start}
+.item>input{margin-top:14px}
+.thumb{width:88px;height:62px;border-radius:8px;background:var(--line);object-fit:cover;display:block}
+.name{font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:normal}
+.badge{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-top:5px;background:var(--soft);color:var(--ink)}
+.badge.done{background:var(--okbg);color:var(--ok)}.badge.error,.badge.gone{background:var(--badbg);color:var(--bad)}.badge.lock{background:var(--warnbg);color:var(--warn)}
+.card.isdone{border-color:var(--ok)}
+.ctl{margin-top:12px}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts select{width:auto;flex:1 1 120px}
+progress{width:100%;height:10px;accent-color:var(--accent);margin-top:12px}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .row{max-width:608px;margin:0 auto}.bar .primary{flex:1;min-height:50px}
+ol{padding-left:22px;margin:0 0 12px}ol li{margin-bottom:9px}
+code{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere;word-break:break-all}
+summary{padding:10px 0;cursor:pointer;font-weight:600}
+footer{font-size:13px;color:var(--sub);margin-top:24px}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1>영상 올리기</h1><div class="sub" id="channel">YouTube 연결 안 됨</div></div><button id="connect">연결</button></header>
+<nav role="tablist">
+<button role="tab" data-tab="up" aria-selected="true">올리기</button>
+<button role="tab" data-tab="hist" aria-selected="false">올린 영상</button>
+<button role="tab" data-tab="set" aria-selected="false">설정</button>
+</nav>
+<div id="msg" class="note" role="status" hidden></div>
+
+<section id="up">
+<label class="pick primary"><span>영상 선택 (여러 개 가능)</span><input type="file" id="files" accept="video/*" multiple aria-label="영상 선택"></label>
+<div id="bulk" class="card" hidden>
+<div class="row" style="justify-content:space-between"><label class="check"><input type="checkbox" id="all"> 전체 선택</label><button id="clear">완료 항목 치우기</button></div>
+<label class="field"><span>선택한 영상 공개 범위 한번에 바꾸기</span><select id="bulkPrivacy"><option value="">선택하세요</option><option value="private">비공개</option><option value="unlisted">일부 공개 (링크 있는 사람만)</option><option value="public">공개</option></select></label>
+</div>
+<div id="pubnote" class="note" hidden>YouTube API 심사를 받지 않은 상태에서는 공개나 일부 공개로 올려도 YouTube가 비공개로 잠그며, 잠긴 영상은 YouTube 앱에서 다시 올려야 공개할 수 있습니다. 심사를 통과했다면 설정에서 표시해 주세요.</div>
+<div id="list"></div>
+<p id="empty" class="sub">올릴 영상을 고르면 여기에 나타납니다. 이미 올린 영상은 자동으로 표시됩니다.</p>
+</section>
+
+<section id="hist" hidden>
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="sub" id="histCount"></span><button id="sync">실제 상태 확인</button></div>
+<div id="histList"></div>
+</section>
+
+<section id="set" hidden>
+<div class="card"><h2>Google 연결 정보</h2>
+<label class="field"><span>OAuth 클라이언트 ID</span><input type="text" id="cid" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label>
+<button class="primary" id="saveCid">저장</button>
+<details><summary>클라이언트 ID 만드는 방법</summary>
+<ol>
+<li><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>에서 새 프로젝트를 만듭니다.</li>
+<li>API 라이브러리에서 <b>YouTube Data API v3</b>를 찾아 사용 설정합니다.</li>
+<li>OAuth 동의 화면을 <b>외부</b>로 만들고, 테스트 사용자에 본인 Gmail 주소를 추가합니다.</li>
+<li>사용자 인증 정보에서 OAuth 클라이언트 ID를 만들고 유형은 <b>웹 애플리케이션</b>을 고릅니다.</li>
+<li>승인된 JavaScript 원본에 아래 주소를 넣습니다.<br><code id="origin"></code> <button id="copy" style="margin-top:6px">주소 복사</button></li>
+<li>만들어진 클라이언트 ID를 위 칸에 붙여넣습니다. 클라이언트 보안 비밀번호는 필요 없습니다.</li>
+</ol></details></div>
+<div class="card"><h2>새 영상 기본값</h2>
+<label class="field"><span>공개 범위</span><select id="defPrivacy"><option value="private">비공개</option><option value="unlisted">일부 공개</option><option value="public">공개</option></select></label>
+<label class="field"><span>설명 (모든 영상에 공통으로 들어갑니다)</span><textarea id="defDesc" rows="3" maxlength="1500"></textarea></label>
+<label class="check"><input type="checkbox" id="kids"> 아동용으로 제작된 영상입니다</label>
+<label class="check"><input type="checkbox" id="audited"> 내 프로젝트가 YouTube API 심사를 통과했습니다</label></div>
+<footer>영상은 이 휴대폰에서 YouTube로 바로 전송됩니다. 업로드 기록은 이 브라우저에만 저장됩니다. 사용하면 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 서비스 약관</a>과 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>이 적용됩니다. 연결 해제는 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">Google 계정 권한</a>에서 할 수 있습니다.</footer>
+</section>
+</div>
+<div class="bar" id="bar" hidden><div class="row"><button class="primary" id="go">선택한 영상 올리기</button><button id="stop" hidden>중지</button></div></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const PRIV={private:'비공개',unlisted:'일부 공개',public:'공개'};
+const SCOPES=['https://www.googleapis.com/auth/youtube.upload','https://www.googleapis.com/auth/youtube.readonly'];
+const API='https://www.googleapis.com/youtube/v3/',UP='https://www.googleapis.com/upload/youtube/v3/videos';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('yu_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('yu_'+k,JSON.stringify(v));return true}catch{return false}};
+let cfg=Object.assign({cid:'',privacy:'private',desc:'',kids:false,audited:false},load('cfg',{}));
+let hist=load('hist',[]),sessions=load('sessions',{});
+let items=[],token='',expires=0,channel=null,running=false,current=null,lock=null,nextId=1;
+const el=(t,p={},...kids)=>{const e=Object.assign(document.createElement(t),p);e.append(...kids);return e};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const size=b=>b>=1e9?(b/1e9).toFixed(2)+'GB':Math.max(.1,b/1e6).toFixed(1)+'MB';
+function say(text,label,fn){const m=$('msg');m.hidden=!text;m.textContent=text||'';if(label)m.append(el('button',{textContent:label,onclick:fn}))}
+function saveHist(){if(save('hist',hist))return;
+  if(save('hist',hist.map(h=>({...h,thumb:''}))))return;
+  say('휴대폰 브라우저의 저장 공간이 부족해 업로드 기록을 저장하지 못했습니다.')}
+const found=i=>hist.find(h=>h.hash===i.hash);
+
+/* 연결 */
+function connect(){return new Promise((ok,no)=>{
+  if(!cfg.cid){tab('set');return no(Error('먼저 OAuth 클라이언트 ID를 저장해 주세요.'))}
+  if(!window.google?.accounts?.oauth2)return no(Error('Google 로그인을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'));
+  google.accounts.oauth2.initTokenClient({client_id:cfg.cid,scope:SCOPES.join(' '),
+    callback:async r=>{
+      if(r.error)return no(Error('Google 연결이 거부되었습니다. ('+r.error+')'));
+      if(!google.accounts.oauth2.hasGrantedAllScopes(r,...SCOPES))return no(Error('YouTube 권한 두 가지를 모두 허용해야 올릴 수 있습니다. 다시 연결해 주세요.'));
+      token=r.access_token;expires=Date.now()+r.expires_in*1000;
+      try{const d=await api('channels?part=snippet&mine=true');
+        if(!d.items?.length)throw Error('이 계정에는 YouTube 채널이 없습니다. YouTube에서 채널을 먼저 만들어 주세요.');
+        channel={id:d.items[0].id,title:d.items[0].snippet.title};
+        $('channel').textContent='채널: '+channel.title;$('connect').textContent='계정 변경';say('');ok()
+      }catch(e){token='';no(e)}},
+    error_callback:e=>no(Error(e.type==='popup_failed_to_open'?'로그인 창이 차단되었습니다. 브라우저의 팝업 차단을 풀어 주세요.':'로그인 창이 닫혔습니다. 다시 연결해 주세요.'))
+  }).requestAccessToken({prompt:token?'select_account':''})})}
+const valid=()=>token&&channel&&expires-Date.now()>120000;
+const REASON={quotaExceeded:'오늘 API 사용 한도를 다 썼습니다. 한도가 초기화된 뒤 다시 올려 주세요.',uploadLimitExceeded:'채널의 하루 업로드 개수를 넘었습니다. 내일 다시 올려 주세요.',youtubeSignupRequired:'이 계정에는 YouTube 채널이 없습니다.',accessNotConfigured:'Google Cloud에서 YouTube Data API v3를 사용 설정해 주세요.',invalidTitle:'제목이 올바르지 않습니다.',invalidDescription:'설명이 올바르지 않습니다.'};
+function apiErr(status,text){let r='',m='';try{const e=JSON.parse(text).error;r=e.errors?.[0]?.reason||'';m=e.message||''}catch{}
+  const e=Error(REASON[r]||('YouTube 오류 '+status+(m?': '+m.replace(/<[^>]*>/g,''):'')));e.status=status;
+  e.fatal=['quotaExceeded','rateLimitExceeded','uploadLimitExceeded','youtubeSignupRequired','accessNotConfigured'].includes(r);return e}
+async function api(path){let r;try{r=await fetch(API+path,{headers:{Authorization:'Bearer '+token}})}catch{throw Error('인터넷 연결을 확인해 주세요.')}
+  const t=await r.text();if(!r.ok)throw apiErr(r.status,t);return JSON.parse(t)}
+
+/* 같은 영상 판별: 크기 + 앞·중간·뒤 일부 */
+async function fingerprint(f){const n=65536,p=[0,Math.max(0,Math.floor(f.size/2)-n/2),Math.max(0,f.size-n)];
+  const b=await new Blob([String(f.size),...p.map(s=>f.slice(s,s+n))]).arrayBuffer();
+  const h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function thumb(f){return new Promise(res=>{const v=document.createElement('video'),u=URL.createObjectURL(f);let over=false;
+  const end=x=>{if(over)return;over=true;clearTimeout(t);v.removeAttribute('src');v.load();URL.revokeObjectURL(u);res(x)};
+  const t=setTimeout(()=>end(''),6000);v.muted=true;v.playsInline=true;v.preload='auto';
+  v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||0)/2)};
+  v.onseeked=()=>{try{const c=el('canvas',{width:176,height:124}),s=Math.max(176/v.videoWidth,124/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;
+    c.getContext('2d').drawImage(v,(176-w)/2,(124-h)/2,w,h);end(c.toDataURL('image/jpeg',.6))}catch{end('')}};
+  v.onerror=()=>end('');v.src=u})}
+
+async function addFiles(files){
+  let dup=0;const fresh=[];
+  for(const f of files){let hash;try{hash=await fingerprint(f)}catch{say(f.name+' 파일을 읽지 못했습니다. 휴대폰에 내려받은 뒤 다시 골라 주세요.');continue}
+    if(items.some(i=>i.hash===hash)){dup++;continue}
+    const i={id:nextId++,file:f,hash,title:f.name.replace(/\.[^.]+$/,'').replace(/[<>]/g,'').slice(0,100)||'제목 없음',privacy:cfg.privacy,thumb:'',sent:0,error:''};
+    i.state=found(i)?'done':'ready';i.sel=i.state==='ready';items.push(i);fresh.push(i);build(i)}
+  if(dup)say('이미 목록에 있는 영상 '+dup+'개는 제외했습니다.');
+  refresh();
+  for(const i of fresh){i.thumb=await thumb(i.file);if(i.thumb)i.ui.img.src=i.thumb}}
+
+function build(i){const u=i.ui={};
+  u.sel=el('input',{type:'checkbox',ariaLabel:i.title+' 선택',onchange:()=>{i.sel=u.sel.checked;refresh()}});
+  u.img=el('img',{className:'thumb',alt:'',src:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'});
+  u.name=el('div',{className:'name'});u.badge=el('span',{className:'badge'});
+  u.title=el('input',{type:'text',maxLength:100,value:i.title,oninput:()=>{i.title=u.title.value;u.name.textContent=i.title}});
+  u.priv=el('select',{ariaLabel:'공개 범위',onchange:()=>{i.privacy=u.priv.value;refresh()}},...Object.entries(PRIV).map(([v,t])=>el('option',{value:v,textContent:t})));
+  u.one=el('button',{textContent:'이 영상만 올리기',onclick:()=>start([i])});
+  u.del=el('button',{textContent:'빼기',onclick:()=>{items=items.filter(x=>x!==i);u.root.remove();refresh()}});
+  u.edit=el('div',{className:'ctl'},el('label',{className:'field'},el('span',{textContent:'제목'}),u.title),el('div',{className:'acts'},u.priv,u.one,u.del));
+  u.prog=el('progress',{max:1,value:0,ariaLabel:'업로드 진행률'});u.err=el('div',{className:'err'});
+  u.link=el('a',{target:'_blank',rel:'noopener',textContent:'YouTube에서 보기'});
+  u.again=el('button',{textContent:'다시 올리기',onclick:()=>{i.state='ready';i.sel=true;refresh()}});
+  u.done=el('div',{className:'acts row'},u.link,u.again);
+  u.root=el('div',{className:'card'},el('div',{className:'item'},u.sel,u.img,el('div',{},u.name,el('div',{className:'sub',textContent:size(i.file.size)}),u.badge)),u.prog,u.err,u.edit,u.done);
+  $('list').append(u.root)}
+function paint(i){const u=i.ui,h=found(i),idle=i.state==='ready'||i.state==='error';
+  u.name.textContent=i.title;u.sel.checked=i.sel;u.sel.disabled=!idle;u.priv.value=i.privacy;
+  const pc=Math.floor(i.sent/(i.file.size||1)*100);
+  u.badge.className='badge '+i.state;
+  u.badge.textContent={ready:h?'올린 적 있음 · 다시 올리기':'대기',queued:'순서 기다리는 중',uploading:i.note||'올리는 중 '+pc+'%',error:'실패',done:'✓ 업로드됨'+(h?' · '+PRIV[h.privacy]:'')}[i.state];
+  u.prog.hidden=i.state!=='uploading';u.prog.value=i.sent/(i.file.size||1);
+  u.err.hidden=!i.error||!idle;u.err.textContent=i.error;u.edit.hidden=!idle;u.done.hidden=i.state!=='done';
+  u.one.disabled=running;u.root.classList.toggle('isdone',i.state==='done');if(h)u.link.href='https://youtu.be/'+h.vid}
+function refresh(){items.forEach(paint);const idle=items.filter(i=>i.state==='ready'||i.state==='error'),s=idle.filter(i=>i.sel);
+  $('empty').hidden=!!items.length;$('bulk').hidden=!items.length;$('all').checked=!!idle.length&&s.length===idle.length;$('all').disabled=!idle.length;
+  $('bulkPrivacy').disabled=!s.length;$('clear').disabled=!items.some(i=>i.state==='done');
+  $('pubnote').hidden=cfg.audited||!s.some(i=>i.privacy!=='private');
+  $('bar').hidden=$('up').hidden||!items.length;$('stop').hidden=!running;$('go').disabled=running||!s.length;
+  const left=items.filter(i=>i.state==='queued'||i.state==='uploading').length;
+  $('go').textContent=running?'올리는 중 · '+left+'개 남음':s.length?'선택한 '+s.length+'개 올리기':'올릴 영상을 선택하세요'}
+
+/* 업로드 */
+async function start(list){if(running)return;
+  if(list.some(i=>!i.title.trim()))return say('제목이 비어 있는 영상이 있습니다. 제목을 입력해 주세요.');
+  if(!valid()){try{await connect()}catch(e){return say(e.message)}}
+  if(running)return;
+  list.forEach(i=>{i.state='queued';i.error=''});run()}
+async function run(){running=true;say('');refresh();
+  try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  let i,ok=0,bad=0;
+  while(running&&(i=items.find(x=>x.state==='queued'))){
+    if(!valid()){pause();break}
+    current=i;i.state='uploading';i.note='준비 중';i.sent=0;refresh();
+    try{const v=await upload(i);i.state='done';i.sel=false;ok++;
+      hist=hist.filter(h=>h.vid!==v.id);
+      hist.unshift({vid:v.id,hash:i.hash,title:v.snippet?.title||i.title,asked:i.meta.status.privacyStatus,privacy:v.status?.privacyStatus||i.meta.status.privacyStatus,size:i.file.size,at:Date.now(),channel:channel.title,thumb:i.thumb});
+      saveHist();drawHist()
+    }catch(e){
+      if(e.auth){i.state='queued';pause();break}
+      if(e.stop){i.state='ready';break}
+      bad++;i.state='error';i.error=e.message;
+      if(e.fatal){items.forEach(x=>{if(x.state==='queued')x.state='ready'});say(e.message);break}
+    }finally{i.note='';current=null}
+    refresh()}
+  running=false;try{lock?.release()}catch{}lock=null;
+  if($('msg').hidden&&(ok||bad))say(bad?ok+'개 완료, '+bad+'개 실패했습니다. 실패한 영상의 안내를 확인해 주세요.':ok+'개를 모두 올렸습니다.');
+  refresh()}
+function pause(){token='';say('로그인 시간이 끝나 잠시 멈췄습니다. 다시 연결하면 이어서 올립니다.','다시 연결',async()=>{if(running)return;try{await connect();run()}catch(e){pause();$('msg').firstChild.textContent=e.message+' '}})}
+$('stop').onclick=()=>{running=false;items.forEach(i=>{if(i.state==='queued')i.state='ready'});if(current){current.stop=true;current.xhr?.abort()}refresh()};
+
+function send(i,uri,from){return new Promise((ok,no)=>{const x=i.xhr=new XMLHttpRequest(),f=i.file;let seen=Date.now();
+  x.open('PUT',uri);x.setRequestHeader('Authorization','Bearer '+token);
+  const query=from===null;
+  if(query)x.setRequestHeader('Content-Range','bytes */'+f.size);
+  else{x.setRequestHeader('Content-Type',f.type||'application/octet-stream');if(from>0)x.setRequestHeader('Content-Range','bytes '+from+'-'+(f.size-1)+'/'+f.size);
+    x.upload.onprogress=e=>{seen=Date.now();i.sent=Math.min(f.size,from+e.loaded);i.note=i.sent>=f.size?'YouTube 확인 중':'';paint(i)}}
+  const w=setInterval(()=>{if(Date.now()-seen>180000)x.abort()},5000);
+  x.onloadend=()=>{clearInterval(w);i.xhr=null;ok({status:x.status,text:x.responseText,range:x.status===308?x.getResponseHeader('Range'):null})};
+  x.send(query?null:from>0?f.slice(from):f)})}
+const stopErr=()=>Object.assign(Error('중지됨'),{stop:true}),authErr=()=>Object.assign(Error('로그인 만료'),{auth:true});
+function forget(i){delete sessions[i.hash];save('sessions',sessions)}
+async function upload(i){i.stop=false;
+  const title=i.title.trim().replace(/[<>]/g,'');
+  i.meta={snippet:{title,description:cfg.desc.replace(/[<>]/g,''),categoryId:'22'},status:{privacyStatus:i.privacy,selfDeclaredMadeForKids:cfg.kids}};
+  const type=(i.file.type||'').startsWith('video/')?i.file.type:'application/octet-stream';
+  const key=channel.id+JSON.stringify(i.meta);
+  for(const h in sessions)if(Date.now()-sessions[h].at>5*864e5)delete sessions[h];
+  let s=sessions[i.hash],check=!!s&&s.key===key,uri=check?s.uri:'',from=0,tries=0;
+  for(;;){
+    if(i.stop)throw stopErr();
+    let r;
+    if(!uri){i.note='준비 중';paint(i);
+      try{const q=await fetch(UP+'?uploadType=resumable&part=snippet,status',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Length':i.file.size,'X-Upload-Content-Type':type},body:JSON.stringify(i.meta)});
+        r={status:q.status,text:await q.text()};
+        if(q.ok){uri=q.headers.get('Location');if(!uri)throw Error('no location');sessions[i.hash]={uri,key,at:Date.now()};save('sessions',sessions);from=0;check=false;continue}
+      }catch{r={status:0,text:''}}
+    }else{const q=check;const before=i.sent;r=await send(i,uri,q?null:from);
+      if(i.stop)throw stopErr();
+      if(r.status===200||r.status===201){let v;try{v=JSON.parse(r.text)}catch{}if(v?.id){forget(i);i.sent=i.file.size;return v}throw Error('응답을 확인하지 못했습니다. YouTube 스튜디오에서 올라갔는지 확인해 주세요.')}
+      if(r.status===308){const m=/-(\d+)$/.exec(r.range||'');const got=m?+m[1]+1:0;if(got>from)tries=0;from=got;i.sent=got;
+        if(q){check=false;continue}
+        check=true}
+      else if(r.status===404||r.status===410){forget(i);uri='';from=0;if(++tries>5)throw Error('업로드가 계속 끊깁니다. 잠시 뒤 다시 시도해 주세요.');continue}
+      else check=true}
+    if(r.status===401)throw authErr();
+    if(r.status>=400&&r.status<500&&r.status!==408&&r.status!==429){forget(i);throw apiErr(r.status,r.text)}
+    if(++tries>8)throw Error('인터넷 연결이 불안정해 멈췄습니다. 다시 올리면 멈춘 곳부터 이어집니다.');
+    i.note='연결이 끊겨 다시 시도 중';paint(i);
+    const until=Date.now()+Math.min(30000,1000*2**(tries-1));
+    while(Date.now()<until&&!i.stop)await sleep(250);
+    for(let n=0;n<1200&&navigator.onLine===false&&!i.stop;n++)await sleep(500);
+  }}
+
+/* 올린 영상 */
+function drawHist(){const box=$('histList');box.replaceChildren();$('histCount').textContent='모두 '+hist.length+'개';$('sync').disabled=!hist.length;
+  if(!hist.length)box.append(el('p',{className:'sub',textContent:'아직 올린 영상이 없습니다.'}));
+  for(const h of hist){const locked=h.checked&&!h.gone&&h.asked!=='private'&&h.privacy==='private';
+    const d=el('div',{className:'card'},el('div',{className:'item',style:'grid-template-columns:88px minmax(0,1fr)'},
+      h.thumb?el('img',{className:'thumb',alt:'',src:h.thumb}):el('div',{className:'thumb'}),
+      el('div',{},el('div',{className:'name',textContent:h.title}),el('div',{className:'sub',textContent:new Date(h.at).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})+' · '+size(h.size)}),el('div',{className:'sub',textContent:h.channel}),
+        el('span',{className:'badge '+(h.gone?'gone':locked?'lock':'done'),textContent:h.gone?'YouTube에서 찾을 수 없음':locked?PRIV[h.asked]+'로 올렸지만 현재 비공개':'✓ 업로드됨 · '+PRIV[h.privacy]}))),
+      el('div',{className:'acts row'},el('a',{href:'https://youtu.be/'+h.vid,target:'_blank',rel:'noopener',textContent:'YouTube에서 보기'}),
+        el('button',{textContent:'기록 지우기',onclick:e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 지워짐';return}
+          hist=hist.filter(x=>x!==h);items.forEach(i=>{if(i.hash===h.hash&&i.state==='done'&&!found(i))i.state='ready'});saveHist();drawHist();refresh()}})));
+    box.append(d)}}
+$('sync').onclick=async()=>{try{if(!valid())await connect();$('sync').disabled=true;
+  for(let n=0;n<hist.length;n+=50){const part=hist.slice(n,n+50),d=await api('videos?part=status&maxResults=50&id='+part.map(h=>h.vid).join(','));
+    for(const h of part){const v=d.items.find(x=>x.id===h.vid);h.checked=true;h.gone=!v;if(v)h.privacy=v.status.privacyStatus}}
+  saveHist();say('YouTube의 현재 상태로 맞췄습니다.')}catch(e){say(e.message)}drawHist();refresh()};
+
+/* 화면 */
+function tab(n){for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.tab===n);for(const s of['up','hist','set'])$(s).hidden=s!==n;refresh();scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('files').onchange=async e=>{const f=[...e.target.files];say('');await addFiles(f);e.target.value=''};
+$('all').onchange=e=>{items.forEach(i=>{if(i.state==='ready'||i.state==='error')i.sel=e.target.checked});refresh()};
+$('bulkPrivacy').onchange=e=>{const v=e.target.value;if(v)items.forEach(i=>{if(i.sel&&(i.state==='ready'||i.state==='error'))i.privacy=v});e.target.value='';refresh()};
+$('clear').onclick=()=>{items=items.filter(i=>{if(i.state==='done'){i.ui.root.remove();return false}return true});refresh()};
+$('go').onclick=()=>start(items.filter(i=>i.sel&&(i.state==='ready'||i.state==='error')));
+$('connect').onclick=async()=>{if(running)return say('업로드가 끝난 뒤 계정을 바꿀 수 있습니다.');try{await connect()}catch(e){say(e.message)}};
+$('cid').value=cfg.cid;$('defPrivacy').value=cfg.privacy;$('defDesc').value=cfg.desc;$('kids').checked=cfg.kids;$('audited').checked=cfg.audited;$('origin').textContent=location.origin;
+$('saveCid').onclick=()=>{const v=$('cid').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v))return say('클라이언트 ID는 .apps.googleusercontent.com으로 끝나야 합니다.');cfg.cid=v;save('cfg',cfg);say('저장했습니다. 위의 연결 버튼을 눌러 주세요.')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin);$('copy').textContent='복사됨'}catch{say('주소를 길게 눌러 복사해 주세요.')}};
+for(const[id,k,p]of[['defPrivacy','privacy','value'],['defDesc','desc','value'],['kids','kids','checked'],['audited','audited','checked']])$(id).onchange=e=>{cfg[k]=e.target[p];save('cfg',cfg);refresh()};
+addEventListener('beforeunload',e=>{if(running)e.preventDefault()});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&running)try{lock=await navigator.wakeLock?.request('screen')}catch{}});
+drawHist();refresh();
+if(!/^https?:$/.test(location.protocol)||!isSecureContext)say('파일을 바로 열면 Google 로그인이 되지 않습니다. https 주소에 올린 뒤 그 주소로 접속해 주세요.');
+else if(/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|; wv\)/i.test(navigator.userAgent))say('앱 안의 브라우저에서는 Google 로그인이 막힙니다. Chrome이나 Safari에서 열어 주세요.');
+else if(!cfg.cid){tab('set');document.querySelector('details').open=true;say('처음 한 번만 Google 연결 정보를 입력하면 됩니다.')}
+</script>
+</body>
+</html>
